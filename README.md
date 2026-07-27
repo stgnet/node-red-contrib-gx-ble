@@ -1,5 +1,7 @@
 # node-red-contrib-gx-ble
 
+[![npm](https://img.shields.io/npm/v/node-red-contrib-gx-ble)](https://www.npmjs.com/package/node-red-contrib-gx-ble)
+
 BLE device discovery and battery/BMS status nodes for Node-RED — built for the
 **Victron Cerbo GX / Venus OS**, usable on any Linux with BlueZ.
 
