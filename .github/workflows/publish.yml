@@ -1,6 +1,8 @@
-# Publishes to npm when a version tag (v*) is pushed.
-# Requires the NPM_TOKEN repository secret (npm access token with publish
-# rights). Flow: bump version in package.json, commit, `git tag vX.Y.Z`,
+# Publishes to npm when a version tag (v*) is pushed, via npm "trusted
+# publishing" (OIDC) — no NPM_TOKEN, no OTP. One-time setup on npmjs.com:
+# package page -> Settings -> Trusted Publisher -> GitHub Actions, with
+# repository stgnet/node-red-contrib-gx-ble and workflow publish.yml.
+# Release flow: bump version in package.json, commit, `git tag vX.Y.Z`,
 # `git push --tags` — flows.nodered.org refreshes from npm afterwards.
 name: publish
 
@@ -12,12 +14,15 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for npm trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm >= 11.5; update the bundled npm.
+      - run: npm install -g npm@latest
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
