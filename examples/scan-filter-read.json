@@ -1,0 +1,66 @@
+[
+    {
+        "id": "gxble.example.inj1",
+        "type": "inject",
+        "name": "scan now",
+        "props": [{ "p": "payload" }],
+        "repeat": "300",
+        "once": false,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 130,
+        "y": 100,
+        "wires": [["gxble.example.scan"]]
+    },
+    {
+        "id": "gxble.example.scan",
+        "type": "gx-ble-scan",
+        "name": "",
+        "duration": 30,
+        "output": "stream",
+        "activeOnly": true,
+        "x": 300,
+        "y": 100,
+        "wires": [["gxble.example.sw1"]]
+    },
+    {
+        "id": "gxble.example.sw1",
+        "type": "switch",
+        "name": "batteries only",
+        "property": "payload.type",
+        "propertyType": "msg",
+        "rules": [{ "t": "eq", "v": "jbd", "vt": "str" }],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 480,
+        "y": 100,
+        "wires": [["gxble.example.stat"]]
+    },
+    {
+        "id": "gxble.example.stat",
+        "type": "gx-ble-status",
+        "name": "",
+        "mac": "",
+        "devtype": "auto",
+        "pin": "",
+        "x": 660,
+        "y": 100,
+        "wires": [["gxble.example.dbg1"]]
+    },
+    {
+        "id": "gxble.example.dbg1",
+        "type": "debug",
+        "name": "battery status",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 850,
+        "y": 100,
+        "wires": []
+    }
+]

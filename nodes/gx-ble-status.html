@@ -1,0 +1,66 @@
+<script type="text/javascript">
+    RED.nodes.registerType('gx-ble-status', {
+        category: 'gx-ble',
+        color: '#7fb7e8',
+        defaults: {
+            name: { value: '' },
+            mac: { value: '' },
+            devtype: { value: "auto" },
+            pin: { value: '' }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bluetooth.png',
+        paletteLabel: 'BLE status',
+        label: function () { return this.name || this.mac || 'BLE status'; }
+    });
+</script>
+
+<script type="text/html" data-template-name="gx-ble-status">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Name">
+    </div>
+    <div class="form-row">
+        <label for="node-input-mac"><i class="fa fa-bluetooth"></i> Device MAC</label>
+        <input type="text" id="node-input-mac" placeholder="leave empty to take from msg.payload">
+    </div>
+    <div class="form-row">
+        <label for="node-input-devtype"><i class="fa fa-microchip"></i> Type</label>
+        <select id="node-input-devtype">
+            <option value="auto">auto-detect</option>
+            <option value="jbd">JBD / Epoch BMS</option>
+            <option value="victron">Victron</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-pin"><i class="fa fa-key"></i> PIN</label>
+        <input type="password" id="node-input-pin" placeholder="only if the pack has a non-default PIN">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="gx-ble-status">
+    <p>Connects to a BLE device and returns its current status. Designed to be
+    fed from <i>gx-ble-scan</i> (optionally via a <i>switch</i> node filtering on
+    <code>payload.type</code>), or triggered directly with a configured MAC.</p>
+    <h3>Input</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">object|string</span></dt>
+        <dd>a device object from gx-ble-scan (uses its <code>mac</code> and
+        <code>type</code>), or a MAC address string. The node's configured MAC
+        is used when neither is present.</dd>
+        <dt class="optional">pin <span class="property-type">string</span></dt>
+        <dd>overrides the configured PIN (JBD/Epoch packs with a non-default
+        PIN only).</dd>
+    </dl>
+    <h3>Output</h3>
+    <p>For JBD/Epoch packs, <code>msg.payload</code> contains
+    <code>voltage</code>, <code>current</code> (+&nbsp;=&nbsp;charging),
+    <code>watts</code>, <code>soc</code>, <code>remainAh</code>,
+    <code>fullAh</code>, <code>cycles</code>, <code>cellsMv</code>,
+    <code>tempsC</code>, <code>fetCharge</code>, <code>fetDischarge</code> and
+    <code>protectionBits</code>. For device types without a driver yet, the
+    payload has <code>supported:&nbsp;false</code> plus the raw advertisement
+    data.</p>
+    <p>Reads are queued so only one BLE connection is active at a time.</p>
+</script>

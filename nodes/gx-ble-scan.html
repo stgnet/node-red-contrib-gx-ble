@@ -1,0 +1,66 @@
+<script type="text/javascript">
+    RED.nodes.registerType('gx-ble-scan', {
+        category: 'gx-ble',
+        color: '#7fb7e8',
+        defaults: {
+            name: { value: '' },
+            duration: { value: 30, validate: RED.validators.number() },
+            output: { value: 'stream' },
+            activeOnly: { value: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bluetooth.png',
+        paletteLabel: 'BLE scan',
+        label: function () { return this.name || 'BLE scan'; }
+    });
+</script>
+
+<script type="text/html" data-template-name="gx-ble-scan">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Name">
+    </div>
+    <div class="form-row">
+        <label for="node-input-duration"><i class="fa fa-clock-o"></i> Scan time (s)</label>
+        <input type="text" id="node-input-duration" placeholder="30">
+    </div>
+    <div class="form-row">
+        <label for="node-input-output"><i class="fa fa-sign-out"></i> Output</label>
+        <select id="node-input-output">
+            <option value="stream">each device, as discovered</option>
+            <option value="array">single array when scan ends</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-activeOnly" style="width:auto"><i class="fa fa-rss"></i> Only devices currently in range (array mode)</label>
+        <input type="checkbox" id="node-input-activeOnly" style="width:auto; vertical-align:middle">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="gx-ble-scan">
+    <p>Scans for BLE devices using the local Bluetooth adapter (BlueZ) and
+    outputs what was found. No root access or command-line tools required.</p>
+    <h3>Input</h3>
+    <p>Any message triggers a scan. <code>msg.duration</code> (seconds)
+    overrides the configured scan time.</p>
+    <h3>Output</h3>
+    <p>In the default <b>stream</b> mode, each device is emitted as its own
+    message the moment it is sighted — at most once per scan, in whatever
+    order the radio hears them. In <b>array</b> mode a single message with
+    all devices (sorted by signal strength) is sent when the scan ends.
+    Each device has:</p>
+    <dl class="message-properties">
+        <dt>mac <span class="property-type">string</span></dt><dd>device address</dd>
+        <dt>name <span class="property-type">string|null</span></dt><dd>advertised name</dd>
+        <dt>rssi <span class="property-type">number|null</span></dt><dd>signal strength (dBm)</dd>
+        <dt>type <span class="property-type">string</span></dt>
+        <dd><code>jbd</code>, <code>victron</code>, <code>ruuvi</code>,
+        <code>mopeka</code>, <code>sok</code> or <code>unknown</code> —
+        feed this to a <i>switch</i> node to filter for devices of interest,
+        then to <i>gx-ble-status</i> to read them.</dd>
+    </dl>
+    <p>A longer scan time raises the chance of catching devices with very
+    weak or infrequent advertisements; in stream mode strong devices still
+    arrive within the first seconds.</p>
+</script>

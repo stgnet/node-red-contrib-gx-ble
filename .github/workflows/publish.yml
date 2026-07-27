@@ -1,0 +1,23 @@
+# Publishes to npm when a version tag (v*) is pushed.
+# Requires the NPM_TOKEN repository secret (npm access token with publish
+# rights). Flow: bump version in package.json, commit, `git tag vX.Y.Z`,
+# `git push --tags` — flows.nodered.org refreshes from npm afterwards.
+name: publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
